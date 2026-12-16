@@ -1,0 +1,16 @@
+{
+	"appName":"校园高频拼车与信用履约系统",
+	"appCode":"carpoolweb",
+	"serverUrl":"http://localhost:54801",
+	"appInfo":{
+		"id":"41d366c3ffe4414bb45f474940830af2",
+		"layout":"1",
+		"security":"http",
+		"selectModule":""
+	},
+	"supportVersion":{
+		"createVersion":"v3.1.7",
+		"maxVersion":"v3.1.7",
+		"minVersion":"v3.1.7"
+	}
+}

@@ -1,0 +1,58 @@
+-- 异机还原 carpoolwebDB 前先执行本脚本（幂等创建本应用所需的 NOLOGIN 角色与授权关系）
+-- 注意：KES_Plus 为平台安装自带登录角色，本脚本不会覆盖其密码。
+
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'kesplus:access') THEN CREATE ROLE "kesplus:access" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'p:carpoolweb:1432e1219d6ca15af94319e63016ff3e') THEN CREATE ROLE "p:carpoolweb:1432e1219d6ca15af94319e63016ff3e" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'p:carpoolweb:28aa70ff523c2e04d6f72a7243fc91ce') THEN CREATE ROLE "p:carpoolweb:28aa70ff523c2e04d6f72a7243fc91ce" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'p:carpoolweb:6fca2f9fb0a430ab9a73ea2664d7e4a3') THEN CREATE ROLE "p:carpoolweb:6fca2f9fb0a430ab9a73ea2664d7e4a3" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'p:carpoolweb:80485be9c5f3a15ef420f34c056873d7') THEN CREATE ROLE "p:carpoolweb:80485be9c5f3a15ef420f34c056873d7" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'p:carpoolweb:e431e2a614d2ee17e8ae58680b2dffeb') THEN CREATE ROLE "p:carpoolweb:e431e2a614d2ee17e8ae58680b2dffeb" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'p:carpoolweb:fee57196ec89b764d7def05e228e7800') THEN CREATE ROLE "p:carpoolweb:fee57196ec89b764d7def05e228e7800" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'r:carpoolweb:appAdmin') THEN CREATE ROLE "r:carpoolweb:appAdmin" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'r:carpoolweb:appBase') THEN CREATE ROLE "r:carpoolweb:appBase" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'r:carpoolweb:developmentRole') THEN CREATE ROLE "r:carpoolweb:developmentRole" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'r:carpoolweb:student') THEN CREATE ROLE "r:carpoolweb:student" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'r:kes_plus:carpoolweb:access') THEN CREATE ROLE "r:kes_plus:carpoolweb:access" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'r:kes_plus:carpoolweb:anonable') THEN CREATE ROLE "r:kes_plus:carpoolweb:anonable" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'r:kes_plus:carpoolweb:base') THEN CREATE ROLE "r:kes_plus:carpoolweb:base" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'r:kes_plus:carpoolweb:developer') THEN CREATE ROLE "r:kes_plus:carpoolweb:developer" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'u:carpoolweb:admin:c4ca4238') THEN CREATE ROLE "u:carpoolweb:admin:c4ca4238" NOLOGIN; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'u:kes_plus:carpoolweb:kesplus') THEN CREATE ROLE "u:kes_plus:carpoolweb:kesplus" NOLOGIN; END IF; END $$;
+
+GRANT "p:carpoolweb:1432e1219d6ca15af94319e63016ff3e" TO "r:carpoolweb:appAdmin";
+GRANT "p:carpoolweb:1432e1219d6ca15af94319e63016ff3e" TO "r:carpoolweb:developmentRole";
+GRANT "p:carpoolweb:1432e1219d6ca15af94319e63016ff3e" TO "r:kes_plus:carpoolweb:access";
+GRANT "p:carpoolweb:1432e1219d6ca15af94319e63016ff3e" TO "r:kes_plus:carpoolweb:developer";
+GRANT "p:carpoolweb:28aa70ff523c2e04d6f72a7243fc91ce" TO "r:carpoolweb:appAdmin";
+GRANT "p:carpoolweb:28aa70ff523c2e04d6f72a7243fc91ce" TO "r:carpoolweb:developmentRole";
+GRANT "p:carpoolweb:28aa70ff523c2e04d6f72a7243fc91ce" TO "r:kes_plus:carpoolweb:access";
+GRANT "p:carpoolweb:28aa70ff523c2e04d6f72a7243fc91ce" TO "r:kes_plus:carpoolweb:developer";
+GRANT "p:carpoolweb:6fca2f9fb0a430ab9a73ea2664d7e4a3" TO "r:carpoolweb:student";
+GRANT "p:carpoolweb:6fca2f9fb0a430ab9a73ea2664d7e4a3" TO "r:kes_plus:carpoolweb:access";
+GRANT "p:carpoolweb:80485be9c5f3a15ef420f34c056873d7" TO "r:carpoolweb:student";
+GRANT "p:carpoolweb:80485be9c5f3a15ef420f34c056873d7" TO "r:kes_plus:carpoolweb:access";
+GRANT "p:carpoolweb:e431e2a614d2ee17e8ae58680b2dffeb" TO "r:carpoolweb:appAdmin";
+GRANT "p:carpoolweb:e431e2a614d2ee17e8ae58680b2dffeb" TO "r:carpoolweb:developmentRole";
+GRANT "p:carpoolweb:e431e2a614d2ee17e8ae58680b2dffeb" TO "r:kes_plus:carpoolweb:access";
+GRANT "p:carpoolweb:e431e2a614d2ee17e8ae58680b2dffeb" TO "r:kes_plus:carpoolweb:developer";
+GRANT "p:carpoolweb:fee57196ec89b764d7def05e228e7800" TO "r:carpoolweb:student";
+GRANT "p:carpoolweb:fee57196ec89b764d7def05e228e7800" TO "r:kes_plus:carpoolweb:access";
+GRANT "r:carpoolweb:appAdmin" TO "r:kes_plus:carpoolweb:access";
+GRANT "r:carpoolweb:appAdmin" TO "r:kes_plus:carpoolweb:anonable";
+GRANT "r:carpoolweb:appAdmin" TO "u:carpoolweb:admin:c4ca4238";
+GRANT "r:carpoolweb:appBase" TO "r:kes_plus:carpoolweb:access";
+GRANT "r:carpoolweb:appBase" TO "r:kes_plus:carpoolweb:base";
+GRANT "r:carpoolweb:developmentRole" TO "r:kes_plus:carpoolweb:access";
+GRANT "r:carpoolweb:developmentRole" TO "r:kes_plus:carpoolweb:anonable";
+GRANT "r:carpoolweb:developmentRole" TO "u:carpoolweb:admin:c4ca4238";
+GRANT "r:carpoolweb:student" TO "r:kes_plus:carpoolweb:access";
+GRANT "r:kes_plus:carpoolweb:access" TO "KES_Plus";
+GRANT "r:kes_plus:carpoolweb:anonable" TO "r:kes_plus:carpoolweb:access";
+GRANT "r:kes_plus:carpoolweb:base" TO "r:kes_plus:carpoolweb:access";
+GRANT "r:kes_plus:carpoolweb:base" TO "r:kes_plus:carpoolweb:anonable";
+GRANT "r:kes_plus:carpoolweb:base" TO "r:kes_plus:carpoolweb:developer";
+GRANT "r:kes_plus:carpoolweb:base" TO "u:carpoolweb:admin:c4ca4238";
+GRANT "r:kes_plus:carpoolweb:base" TO "u:kes_plus:carpoolweb:kesplus";
+GRANT "r:kes_plus:carpoolweb:developer" TO "r:kes_plus:carpoolweb:access";
+GRANT "u:carpoolweb:admin:c4ca4238" TO "r:kes_plus:carpoolweb:access";
+GRANT "u:kes_plus:carpoolweb:kesplus" TO "r:kes_plus:carpoolweb:access";

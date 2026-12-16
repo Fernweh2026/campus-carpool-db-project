@@ -1,0 +1,13 @@
+node_modules/
+dist/
+src/.kesplus/
+.config/
+.cache/
+.temp/
+.history/
+*.log
+.DS_Store
+Thumbs.db
+auto-imports.d.ts
+components.d.ts
+.kesplus.local.js
