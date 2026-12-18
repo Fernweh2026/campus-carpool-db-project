@@ -81,3 +81,20 @@ BEGIN;
 SELECT "carpool"."fn_run_close_expired"() AS close_result;
 SELECT 'after_close' AS step, trip_code, trip_status FROM "carpool"."cp_trip" WHERE trip_code='TR2026121502';
 ROLLBACK;
+
+-- 用例 9: 手工补录信用流水自动同步信用分 (事务内验证后回滚)
+BEGIN;
+INSERT INTO "carpool"."cp_credit_log" ("log_code","student_no","delta","reason")
+VALUES ('LG_TEST_01','2451001',-15,'测试：手工补录扣分');
+SELECT 'after_manual_log' AS step, student_no, credit_score, account_status
+  FROM "base"."cp_student" WHERE student_no='2451001';   -- 期望 100 -> 85, NORMAL
+ROLLBACK;
+
+-- 用例 10: 申诉重复流转不重复扣分 (事务内验证后回滚)
+BEGIN;
+UPDATE "carpool"."cp_dispute" SET dispute_status='APPROVED', handled_at=CURRENT_TIMESTAMP WHERE dispute_code='DP2026121701';
+UPDATE "carpool"."cp_dispute" SET dispute_status='PENDING' WHERE dispute_code='DP2026121701';
+UPDATE "carpool"."cp_dispute" SET dispute_status='APPROVED', handled_at=CURRENT_TIMESTAMP WHERE dispute_code='DP2026121701';
+SELECT 'after_reapprove' AS step, credit_score, account_status FROM "base"."cp_student" WHERE student_no='2451005'; -- 期望 75 -> 55，仅扣一次
+SELECT 'log_count' AS step, COUNT(*) AS cnt FROM "carpool"."cp_credit_log" WHERE dispute_code='DP2026121701';      -- 期望 1
+ROLLBACK;

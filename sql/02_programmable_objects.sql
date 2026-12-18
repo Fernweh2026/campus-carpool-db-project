@@ -1,6 +1,6 @@
 -- ============================================================
 -- 《校园高频拼车与信用履约系统》 - 可编程对象 (KingbaseES V9)
--- 包含: 1个标量函数 + 2个视图 + 1个存储过程 + 4个JSONB业务函数 + 5个单事件触发器
+-- 包含: 1个标量函数 + 2个视图 + 1个存储过程 + 4个JSONB业务函数 + 6个单事件触发器
 -- 使用 $$ ... $$ LANGUAGE plsql 兼容 ksql / KStudio / JDBC / KES Plus
 -- ============================================================
 
@@ -208,6 +208,8 @@ RETURNS trigger AS $$
 DECLARE
     v_remain integer;
     v_status varchar(16);
+    v_credit integer;
+    v_name   varchar(32);
 BEGIN
     IF OLD."booking_status" = 'CONFIRMED' AND NEW."booking_status" = 'CANCELLED' THEN
         UPDATE "carpool"."cp_trip"
@@ -215,6 +217,20 @@ BEGIN
                "trip_status"  = CASE WHEN "trip_status" = 'FULL' THEN 'OPEN' ELSE "trip_status" END
          WHERE "trip_code" = NEW."trip_code";
     ELSIF OLD."booking_status" = 'CANCELLED' AND NEW."booking_status" = 'CONFIRMED' THEN
+        -- 取消后重新占座同样要通过信用分与余座/状态双重校验
+        SELECT "credit_score", "student_name"
+          INTO v_credit, v_name
+          FROM "base"."cp_student"
+         WHERE "student_no" = NEW."passenger_no";
+
+        IF v_credit IS NULL THEN
+            RAISE EXCEPTION '乘车人学号 % 不存在于学生档案中', NEW."passenger_no";
+        END IF;
+
+        IF v_credit < 60 THEN
+            RAISE EXCEPTION '用户 % (信用分 %) 低于 60 分，已被限制拼车占座', v_name, v_credit;
+        END IF;
+
         SELECT "remain_seats", "trip_status"
           INTO v_remain, v_status
           FROM "carpool"."cp_trip"
@@ -240,31 +256,32 @@ FOR EACH ROW
 EXECUTE FUNCTION "carpool"."tf_booking_after_update"();
 
 -- ------------------------------------------------------------
--- 7. 触发器函数与触发器 5: 违约仲裁成立自动扣分并写入信用流水 (AFTER UPDATE)
+-- 7. 触发器函数与触发器 5: 违约仲裁成立自动写入信用流水 (AFTER UPDATE)
+--    信用分同步由 cp_credit_log 的 BEFORE INSERT 触发器统一完成，避免重复扣分
 -- ------------------------------------------------------------
 CREATE OR REPLACE FUNCTION "carpool"."tf_dispute_after_update"()
 RETURNS trigger AS $$
 BEGIN
     IF OLD."dispute_status" = 'PENDING' AND NEW."dispute_status" = 'APPROVED' THEN
-        UPDATE "base"."cp_student"
-           SET "credit_score"   = GREATEST("credit_score" - 20, 0),
-               "account_status" = CASE WHEN GREATEST("credit_score" - 20, 0) < 60 THEN 'RESTRICTED' ELSE 'NORMAL' END
-         WHERE "student_no" = NEW."target_no";
-
-        INSERT INTO "carpool"."cp_credit_log" (
-            "id", "dept_id", "module_code", "log_code",
-            "student_no", "delta", "reason", "dispute_code", "created_at"
-        ) VALUES (
-            lower(sys_guid()),
-            NEW."dept_id",
-            'carpool',
-            'LG-' || substr(lower(sys_guid()), 1, 10),
-            NEW."target_no",
-            -20,
-            '违约仲裁成立：' || NEW."reason",
-            NEW."dispute_code",
-            CURRENT_TIMESTAMP
-        );
+        -- 同一申诉单只记一次流水，防止状态回退后重复扣分
+        IF NOT EXISTS (
+            SELECT 1 FROM "carpool"."cp_credit_log" WHERE "dispute_code" = NEW."dispute_code"
+        ) THEN
+            INSERT INTO "carpool"."cp_credit_log" (
+                "id", "dept_id", "module_code", "log_code",
+                "student_no", "delta", "reason", "dispute_code", "created_at"
+            ) VALUES (
+                lower(sys_guid()),
+                NEW."dept_id",
+                'carpool',
+                'LG-' || substr(lower(sys_guid()), 1, 10),
+                NEW."target_no",
+                -20,
+                '违约仲裁成立：' || NEW."reason",
+                NEW."dispute_code",
+                CURRENT_TIMESTAMP
+            );
+        END IF;
     END IF;
     RETURN NEW;
 END;
@@ -275,6 +292,45 @@ CREATE TRIGGER "trg_dispute_after_update"
 AFTER UPDATE ON "carpool"."cp_dispute"
 FOR EACH ROW
 EXECUTE FUNCTION "carpool"."tf_dispute_after_update"();
+
+-- ------------------------------------------------------------
+-- 7b. 触发器函数与触发器 6: 信用流水自动同步信用分 (BEFORE INSERT)
+--     任何入口写入 cp_credit_log（仲裁自动写入 / 管理员手工补录）都会原子更新
+--     cp_student.credit_score，并联动 RESTRICTED / NORMAL 账号状态
+-- ------------------------------------------------------------
+CREATE OR REPLACE FUNCTION "carpool"."tf_credit_log_sync"()
+RETURNS trigger AS $$
+DECLARE
+    v_score integer;
+BEGIN
+    IF NEW."delta" IS NULL THEN
+        RETURN NEW;
+    END IF;
+
+    SELECT "credit_score" INTO v_score
+      FROM "base"."cp_student"
+     WHERE "student_no" = NEW."student_no";
+
+    IF v_score IS NULL THEN
+        RAISE EXCEPTION '学生学号 % 不存在，无法写入信用流水', NEW."student_no";
+    END IF;
+
+    v_score := GREATEST(0, LEAST(100, v_score + NEW."delta"));
+
+    UPDATE "base"."cp_student"
+       SET "credit_score"   = v_score,
+           "account_status" = CASE WHEN v_score < 60 THEN 'RESTRICTED' ELSE 'NORMAL' END
+     WHERE "student_no" = NEW."student_no";
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plsql;
+
+DROP TRIGGER IF EXISTS "trg_credit_log_sync" ON "carpool"."cp_credit_log";
+CREATE TRIGGER "trg_credit_log_sync"
+BEFORE INSERT ON "carpool"."cp_credit_log"
+FOR EACH ROW
+EXECUTE FUNCTION "carpool"."tf_credit_log_sync"();
 
 -- ------------------------------------------------------------
 -- 8. 自定义 JSONB RESTful 业务函数 (对应第 8.2 章加分项)

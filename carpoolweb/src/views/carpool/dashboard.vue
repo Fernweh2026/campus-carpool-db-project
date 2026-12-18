@@ -269,6 +269,8 @@ const router = useRouter();
 const userInfo = useUserInfo();
 const currentUserName = userInfo.value?.userName || userInfo.value?.username || "";
 const isStudentNo = /^\d{4,}$/.test(currentUserName);
+// 管理员（非学号账号）在快捷占座弹窗中的默认乘车人学号，可在弹窗内改选
+const DEFAULT_DEMO_PASSENGER_NO = "2451003";
 
 const loading = ref(false);
 const kpi = reactive({
@@ -462,14 +464,14 @@ const submitting = ref(false);
 const preview = ref(null);
 const joinForm = reactive({
   tripCode: "",
-  passengerNo: isStudentNo ? currentUserName : "2451003",
+  passengerNo: isStudentNo ? currentUserName : DEFAULT_DEMO_PASSENGER_NO,
   seatCount: 1,
 });
 
 const openPreview = async (trip) => {
   joinForm.tripCode = trip.tripCode;
   joinForm.seatCount = 1;
-  joinForm.passengerNo = isStudentNo ? currentUserName : "2451003";
+  joinForm.passengerNo = isStudentNo ? currentUserName : DEFAULT_DEMO_PASSENGER_NO;
   preview.value = null;
   dialogVisible.value = true;
   previewLoading.value = true;

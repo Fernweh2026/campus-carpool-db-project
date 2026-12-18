@@ -160,6 +160,8 @@ const props = defineProps({
 const userInfo = useUserInfo();
 const currentUserName = userInfo.value?.userName || userInfo.value?.username || "";
 const isStudentNo = /^\d{4,}$/.test(currentUserName);
+// 管理员（非学号账号）新建演示行程时的默认发起人学号，可在表单中通过 k-picker 改选
+const DEFAULT_DEMO_CREATOR_NO = "2451001";
 
 const formRef = ref();
 
@@ -199,7 +201,7 @@ const { form, reset, submit, closeDialog } = useDialogForm({
   formRef,
   default: {
     tripCode: "",
-    creatorNo: isStudentNo ? currentUserName : "2451001",
+    creatorNo: isStudentNo ? currentUserName : DEFAULT_DEMO_CREATOR_NO,
     startLocCode: "",
     destLocCode: "",
     departTime: dayjs().add(2, "hour").format("YYYY-MM-DD HH:mm:ss"),

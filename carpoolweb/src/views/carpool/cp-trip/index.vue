@@ -338,6 +338,8 @@ access.hasAccess("cpTrip:detail") && fetchData();
 const userInfo = useUserInfo();
 const currentUserName = userInfo.value?.userName || userInfo.value?.username || "";
 const isStudentNo = /^\d{4,}$/.test(currentUserName);
+// 管理员（非学号账号）在算价占座弹窗中的默认乘车人学号，可在弹窗内改选
+const DEFAULT_DEMO_PASSENGER_NO = "2451003";
 
 const joinDialogVisible = ref(false);
 const previewLoading = ref(false);
@@ -345,14 +347,14 @@ const joinSubmitting = ref(false);
 const previewData = ref(null);
 const joinForm = reactive({
   tripCode: "",
-  passengerNo: isStudentNo ? currentUserName : "2451003",
+  passengerNo: isStudentNo ? currentUserName : DEFAULT_DEMO_PASSENGER_NO,
   seatCount: 1,
 });
 
 const openJoinDialog = async (row) => {
   joinForm.tripCode = row.tripCode;
   joinForm.seatCount = 1;
-  joinForm.passengerNo = isStudentNo ? currentUserName : "2451003";
+  joinForm.passengerNo = isStudentNo ? currentUserName : DEFAULT_DEMO_PASSENGER_NO;
   previewData.value = null;
   joinDialogVisible.value = true;
   previewLoading.value = true;

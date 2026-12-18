@@ -18,10 +18,10 @@
               <KCol :span="12">
                 <el-form-item label="区域分类" prop="zoneType">
                   <el-select v-model="form.zoneType" placeholder="请选择" style="width: 100%">
-                    <el-option label="校门" value="校门" />
-                    <el-option label="交通枢纽" value="交通枢纽" />
+                    <el-option label="校区" value="校区" />
+                    <el-option label="地铁站" value="地铁站" />
+                    <el-option label="机场高铁" value="机场高铁" />
                     <el-option label="商圈" value="商圈" />
-                    <el-option label="园区" value="园区" />
                   </el-select>
                 </el-form-item>
               </KCol>
@@ -72,7 +72,7 @@ const { form, reset, submit, closeDialog } = useDialogForm({
   default: {
     locCode: "",
     locName: "",
-    zoneType: "校门",
+    zoneType: "校区",
     isActive: "1",
     moduleCode: "base",
     deptId: "0",

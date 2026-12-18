@@ -38,7 +38,7 @@
               </KCol>
               <KCol :span="12">
                 <el-form-item label="占座数量" prop="seatCount">
-                  <el-input-number v-model="form.seatCount" :min="1" :max="4" style="width: 100%" />
+                  <el-input-number v-model="form.seatCount" :min="1" :max="6" style="width: 100%" />
                 </el-form-item>
               </KCol>
             </KRow>
@@ -72,6 +72,8 @@ const props = defineProps({
 const userInfo = useUserInfo();
 const currentUserName = userInfo.value?.userName || userInfo.value?.username || "";
 const isStudentNo = /^\d{4,}$/.test(currentUserName);
+// 管理员（非学号账号）演示新增占座时的默认乘车人学号，可在表单中通过 k-picker 改选
+const DEFAULT_DEMO_PASSENGER_NO = "2451003";
 
 const formRef = ref();
 
@@ -80,7 +82,7 @@ const rules = {
   passengerNo: [{ required: true, message: "请选择乘车人", trigger: "change" }],
   seatCount: [
     { required: true, message: "请填写占座数量", trigger: "change" },
-    { type: "number", min: 1, max: 4, message: "单次占座 1~4 座", trigger: "change" },
+    { type: "number", min: 1, max: 6, message: "单次占座 1~6 座", trigger: "change" },
   ],
 };
 
@@ -90,7 +92,7 @@ const { form, reset, submit, closeDialog } = useDialogForm({
   default: {
     bookingCode: "",
     tripCode: "",
-    passengerNo: isStudentNo ? currentUserName : "2451003",
+    passengerNo: isStudentNo ? currentUserName : DEFAULT_DEMO_PASSENGER_NO,
     seatCount: 1,
     bookingStatus: "CONFIRMED",
     moduleCode: "carpool",

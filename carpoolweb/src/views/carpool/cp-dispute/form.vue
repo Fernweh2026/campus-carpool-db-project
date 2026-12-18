@@ -88,6 +88,8 @@ const props = defineProps({
 const userInfo = useUserInfo();
 const currentUserName = userInfo.value?.userName || userInfo.value?.username || "";
 const isStudentNo = /^\d{4,}$/.test(currentUserName);
+// 管理员（非学号账号）新建演示申诉时的默认申诉人学号，可在表单中通过 k-picker 改选
+const DEFAULT_DEMO_REPORTER_NO = "2451001";
 
 const formRef = ref();
 
@@ -115,7 +117,7 @@ const { form, reset, submit, closeDialog } = useDialogForm({
   default: {
     disputeCode: "",
     tripCode: "",
-    reporterNo: isStudentNo ? currentUserName : "2451001",
+    reporterNo: isStudentNo ? currentUserName : DEFAULT_DEMO_REPORTER_NO,
     targetNo: "",
     reason: "",
     disputeStatus: "PENDING",

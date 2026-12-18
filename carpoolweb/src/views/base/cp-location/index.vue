@@ -9,10 +9,10 @@
       </el-form-item>
       <el-form-item label="区域">
         <el-select v-model="queryForm.zoneType" placeholder="全部分类" clearable style="width: 140px">
-          <el-option label="校门" value="校门" />
-          <el-option label="交通枢纽" value="交通枢纽" />
+          <el-option label="校区" value="校区" />
+          <el-option label="地铁站" value="地铁站" />
+          <el-option label="机场高铁" value="机场高铁" />
           <el-option label="商圈" value="商圈" />
-          <el-option label="园区" value="园区" />
         </el-select>
       </el-form-item>
       <el-form-item label="状态">
@@ -58,9 +58,9 @@
             <template #zoneType="{ row }">
               <el-tag
                 :type="
-                  row.zoneType === '交通枢纽'
+                  row.zoneType === '机场高铁' || row.zoneType === '地铁站'
                     ? 'primary'
-                    : row.zoneType === '校门'
+                    : row.zoneType === '校区'
                       ? 'success'
                       : 'warning'
                 "

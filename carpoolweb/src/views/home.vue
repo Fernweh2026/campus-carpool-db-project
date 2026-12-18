@@ -64,7 +64,7 @@
         <el-tag type="primary" effect="plain">6 张规范化业务表 (PK / FK / UNIQUE / CHECK / NOT NULL)</el-tag>
         <el-tag type="success" effect="plain">3 个复合索引</el-tag>
         <el-tag type="warning" effect="plain">2 个视图 (v_trip_hall / v_route_stats)</el-tag>
-        <el-tag type="danger" effect="plain">5 个单事件触发器 (信用风控 / 扣座 / 回滚 / 仲裁扣分)</el-tag>
+        <el-tag type="danger" effect="plain">6 个单事件触发器 (信用风控 / 扣座 / 回滚 / 仲裁扣分 / 信用流水同步)</el-tag>
         <el-tag type="info" effect="plain">1 个存储过程 + 6 个 PL/SQL 业务包 + 5 个自定义 JSONB 接口</el-tag>
         <el-tag type="success" effect="light">RBAC 角色 + 行级数据权限 (RLS)</el-tag>
       </div>
